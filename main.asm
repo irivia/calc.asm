@@ -1,5 +1,3 @@
-section .bss
-    buffer resb 256
 
 section .data
     zero db "0"
@@ -8,6 +6,16 @@ section .data
     secondnum db "y: "
     equal db "= "
     newline db 10
+    prompt db "Choose from the following operations:", 10 ,"1) addition", 10, "2) subtraction", 10, "3) multiplication", 10, "4) division", 10, "Operation number: " 
+    prompt_len equ $ - prompt
+    missing_op db "Error: no operation was chosen", 10
+    missing_op_len equ $ - missing_op
+    invalid_op db "Error: invalid operation", 10
+    invalid_op_len equ $ - invalid_op
+
+%define BUFFER_SIZE 256
+section .bss
+    buffer resb BUFFER_SIZE
 
 section .text
     global _start
@@ -76,8 +84,32 @@ section .text
 %endmacro
 
 _start:
+    write_to_stdout prompt, prompt_len
+    read_from_stdin buffer, BUFFER_SIZE
+
+    cmp rax, 2
+    jl .missing_op
+
+    cmp byte [rel buffer], byte '1'
+    jl .invalid_op
+
+    cmp byte [rel buffer], byte '4'
+    jg .invalid_op
+
+    push [rel buffer]
+
     write_to_stdout firstnum, 3
-    read_from_stdin buffer, 256
+    read_from_stdin buffer, BUFFER_SIZE
+
+    mov rdi, buffer
+    mov rsi, rax
+    sub rsi, 1
+    call parse_num
+
+    push rax
+
+    write_to_stdout secondnum, 3
+    read_from_stdin buffer, BUFFER_SIZE
 
     mov rdi, buffer
     mov rsi, rax
@@ -85,20 +117,42 @@ _start:
     call parse_num
 
     mov rbx, rax
+    pop rax
 
-    write_to_stdout secondnum, 3
-    read_from_stdin buffer, 256
+    pop rcx
 
-    mov rdi, buffer
-    mov rsi, rax
-    sub rsi, 1
-    call parse_num
+    cmp cl, byte '1'
+    je .add_nums
 
+    cmp cl, byte '2'
+    je .sub_nums
+
+    cmp cl, byte '3'
+    je .mul_nums
+
+    jmp .div_nums
+
+.add_nums:
     add rax, rbx
+    jmp .print_output
 
+.sub_nums:
+    sub rax, rbx
+    jmp .print_output
+
+.mul_nums:
+    mul rax, rbx
+    jmp .print_output
+
+.div_nums:
+    mov rdx, 0
+    div rbx
+    jmp .print_output
+
+.print_output:
     mov rdi, rax
     mov rsi, buffer
-    mov rcx, 256
+    mov rcx, BUFFER_SIZE
     call unparse_num
     mov rbx, rax
 
@@ -107,6 +161,14 @@ _start:
     write_to_stdout newline, 1
 
     exit 0
+
+.missing_op:
+    write_to_stdout missing_op, missing_op_len
+    exit 1
+
+.invalid_op:
+    write_to_stdout invalid_op, invalid_op_len
+    exit 1
 
 parse_num:
     push rbp
