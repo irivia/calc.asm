@@ -1,6 +1,6 @@
-main: main.o
-	ld -o main main.o
+calc: calc.o
+	ld -o calc calc.o
 
-main.o: main.asm
-	nasm -g -f elf64 -o main.o main.asm
+calc.o: calc.asm
+	nasm -g -f elf64 -o calc.o calc.asm
 
