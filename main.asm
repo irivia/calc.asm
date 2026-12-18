@@ -88,6 +88,7 @@ _start:
 
     cmp rax, 2
     jl .missing_op
+    jne .invalid_op
 
     cmp byte [rel buffer], byte '1'
     jl .invalid_op
