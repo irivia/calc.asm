@@ -9,6 +9,10 @@ section .data
     missing_op_len equ $ - missing_op
     invalid_op db "Error: invalid operation", 10
     invalid_op_len equ $ - invalid_op
+    jmp_table0 dq _start.add_nums
+    jmp_table1 dq _start.sub_nums
+    jmp_table2 dq _start.mul_nums
+    jmp_table3 dq _start.div_nums
 
 %define BUFFER_SIZE 256
 section .bss
@@ -94,7 +98,10 @@ _start:
     cmp byte [rel buffer], byte '4'
     jg .invalid_op
 
-    push [rel buffer]
+    mov rcx, 0
+    mov cl, byte [rel buffer]
+    sub cl, '1'
+    push rcx
 
     write_to_stdout firstnum, 3
     read_from_stdin buffer, BUFFER_SIZE
@@ -119,16 +126,7 @@ _start:
 
     pop rcx
 
-    cmp cl, byte '1'
-    je .add_nums
-
-    cmp cl, byte '2'
-    je .sub_nums
-
-    cmp cl, byte '3'
-    je .mul_nums
-
-    jmp .div_nums
+    jmp [rcx * 8 + jmp_table0]
 
 .add_nums:
     add rax, rbx
