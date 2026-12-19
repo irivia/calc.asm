@@ -148,7 +148,7 @@ _start:
 .print_output:
     mov rdi, rax
     mov rsi, buffer
-    mov rcx, BUFFER_SIZE
+    mov rdx, BUFFER_SIZE
     call uint_to_str
     mov rbx, rax
 
@@ -195,7 +195,7 @@ uint_to_str:
     push rbp
     mov rbp, rsp
 
-    cmp rcx, 1
+    cmp rdx, 1
     jl .ret
 
     mov r10, 1
