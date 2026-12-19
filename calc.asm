@@ -104,7 +104,7 @@ _start:
     mov rdi, buffer
     mov rsi, rax
     sub rsi, 1
-    call parse_num
+    call str_to_uint
 
     push rax
 
@@ -114,7 +114,7 @@ _start:
     mov rdi, buffer
     mov rsi, rax
     sub rsi, 1
-    call parse_num
+    call str_to_uint
 
     mov rbx, rax
     pop rax
@@ -153,7 +153,7 @@ _start:
     mov rdi, rax
     mov rsi, buffer
     mov rcx, BUFFER_SIZE
-    call unparse_num
+    call uint_to_str
     mov rbx, rax
 
     write_to_stdout equal, 2
@@ -170,7 +170,7 @@ _start:
     write_to_stdout invalid_op, invalid_op_len
     exit 1
 
-parse_num:
+str_to_uint:
     push rbp
     mov rbp, rsp
     mov rax, 0
@@ -195,7 +195,7 @@ parse_num:
     pop rbp
     ret
 
-unparse_num:
+uint_to_str:
     push rbp
     mov rbp, rsp
 
