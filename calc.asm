@@ -1,6 +1,4 @@
 section .data
-    zero db "0"
-    nine db "9"
     firstnum db "x: "
     secondnum db "y: "
     equal db "= "
@@ -183,7 +181,7 @@ str_to_uint:
     jl .ret
 
     mov r8b, [rsi + buffer]
-    sub r8b, [rel zero]
+    sub r8b, byte '0'
 
     mov r9, r10
     mul r9, r8
@@ -224,7 +222,7 @@ uint_to_str:
     jge .ret
     
     pop rax
-    add al, [rel zero]
+    add al, byte '0'
     mov [r8 + rsi], al
 
     inc r8
